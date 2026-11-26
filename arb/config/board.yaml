@@ -1,0 +1,44 @@
+# The Architecture Review Board, as code. Changing this file is itself a governed change
+# (see .github/CODEOWNERS: only the ARB chair and CISO delegate may approve edits here).
+board:
+  name: Enterprise Architecture Review Board
+  charter_ref: ARB-CHARTER-2026-v3
+
+# role -> GitHub handles (or team slugs). Approval by ANY member satisfies the role.
+roles:
+  enterprise-architect: [ea-lead, ea-delegate]
+  security-architect:   [sec-arch-1, sec-arch-2]
+  ciso-delegate:        [ciso-office]
+  chief-risk-officer:   [cro-office]
+  cto:                  [cto-office]
+  cfo:                  [cfo-office]
+  privacy-officer:      [dpo-office]
+  fed-compliance:       [isso-fed]
+  pci-liaison:          [pci-qsa-liaison]
+  internal-audit:       [ia-liaison]
+  model-risk:           [mrm-committee]
+  third-party-risk:     [tprm-lead]
+
+# Base approvers by risk tier
+tier_requirements:
+  low:      [enterprise-architect]
+  medium:   [enterprise-architect, security-architect]
+  high:     [enterprise-architect, security-architect, ciso-delegate, chief-risk-officer]
+  critical: [enterprise-architect, security-architect, ciso-delegate, chief-risk-officer, cto]
+
+# Additional approvers triggered by what the change touches
+triggers:
+  restricted_data: privacy-officer
+  fedramp_or_cui:  fed-compliance
+  pci_dss:         pci-liaison
+  sox:             internal-audit
+  ai_model:        model-risk
+  critical_vendor: third-party-risk
+  cost_over_usd:   {threshold: 5000000, role: cfo}
+
+# Review SLA (business days) by tier. Breaches surface on the executive dashboard.
+sla_business_days: {low: 3, medium: 5, high: 10, critical: 15}
+
+# Who may grant a policy waiver (time-boxed risk acceptance)
+waiver_authorities: [ciso, chief-risk-officer, cto]
+max_waiver_days: 180

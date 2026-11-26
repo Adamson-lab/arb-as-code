@@ -1,0 +1,26 @@
+name: ARB Gate
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+jobs:
+  gate:
+    # Required status check. Branch protection: require this job + CODEOWNERS review + signed commits.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ github.event.pull_request.head.sha }}"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e .
+      - run: python -m unittest discover -s tests
+      - run: arbot validate
+      - name: Evaluate ACRs, comment, label
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: arbot ci --pr ${{ github.event.pull_request.number }}

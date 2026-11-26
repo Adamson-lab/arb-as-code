@@ -1,0 +1,29 @@
+id: ACR-0004
+title: National grid SCADA anomaly analytics (state utility)
+owner: grid-operations-tech
+owner_handle: grid-lead
+sponsor: Managing Director, Transmission
+submitted: 2026-11-16
+change_type: new-system
+frameworks: [nist-800-53, fisma]
+availability_tier: 0
+cost_annual_usd: 12500000
+business_case: >
+  Detect cascading-failure precursors across 400 substations 20 minutes earlier than today's rules,
+  reducing blackout minutes and regulatory penalties for the national transmission operator.
+rollback_plan: Analytics is advisory and read-only; disable stream tap without operational impact.
+residency: [us-east-1]
+resilience: {rto_minutes: 10, rpo_minutes: 1, multi_region: true}
+waivers:
+  - {rule: FED-001, reason: "Legacy historian runs on-prem until Q1 decommission", approver: ciso, granted: 2026-09-01, expires: 2026-12-10}
+components:
+  - {name: Substation Historian, type: database, zone: enclave, hosting: on-prem-utility, region: us-east-1}
+  - {name: Stream Tap, type: queue, zone: enclave, hosting: aws-govcloud, region: us-east-1}
+  - {name: Anomaly Engine, type: ai-model, zone: enclave, hosting: aws-govcloud, region: us-east-1}
+  - {name: Control Room Console, type: service, zone: app, hosting: aws-govcloud, region: us-east-1}
+data_flows:
+  - {from: Substation Historian, to: Stream Tap, data_class: restricted, data_types: [ot-telemetry], encrypted: true}
+  - {from: Stream Tap, to: Anomaly Engine, data_class: restricted, data_types: [ot-telemetry], encrypted: true}
+  - {from: Anomaly Engine, to: Control Room Console, data_class: confidential, data_types: [alerts], encrypted: true}
+controls: {model_risk_review: true, human_in_loop: true}
+vendors: []

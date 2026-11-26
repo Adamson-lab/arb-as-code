@@ -1,0 +1,7 @@
+# Governance of the governance: the rules of the ARB are themselves reviewed changes.
+/arb/config/            @org/arb-chairs @org/ciso-office
+/arb/policies/          @org/arb-chairs @org/ciso-office @org/chief-risk-office
+/arb/ledger/            @org/arb-bot-admins
+/src/arbot/policy.py    @org/arb-chairs @org/ciso-office
+/arb/requests/          @org/enterprise-architecture
+/.github/               @org/platform-security

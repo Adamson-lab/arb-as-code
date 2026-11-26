@@ -1,0 +1,16 @@
+[project]
+name = "arbot"
+version = "1.0.0"
+description = "Architecture Review Board as Code: policy gate, risk routing, tamper-evident decision ledger, driven by GitHub pull requests"
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6.0"]
+
+[project.scripts]
+arbot = "arbot.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

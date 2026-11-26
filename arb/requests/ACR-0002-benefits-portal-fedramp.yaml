@@ -1,0 +1,28 @@
+id: ACR-0002
+title: Citizen benefits eligibility portal (FedRAMP High, CUI)
+owner: benefits-digital-services
+owner_handle: bds-lead
+sponsor: Deputy Secretary, Benefits Administration
+submitted: 2026-11-09
+change_type: new-system
+frameworks: [fedramp, cui, nist-800-53, fisma]
+availability_tier: 1
+cost_annual_usd: 3200000
+business_case: >
+  Replace 14 paper-and-phone workflows with one authenticated portal, targeting a 60% reduction in
+  eligibility determination time while keeping all CUI inside an authorized government enclave.
+rollback_plan: Feature-flagged cutover by state; legacy intake stays live for 2 quarters.
+residency: [us-gov-west-1, us-gov-east-1]
+resilience: {rto_minutes: 45, rpo_minutes: 15, multi_region: true}
+controls: {human_in_loop: true}
+components:
+  - {name: Citizen Portal, type: service, zone: dmz, hosting: aws-govcloud, region: us-gov-west-1}
+  - {name: Eligibility API, type: service, zone: enclave, hosting: aws-govcloud, region: us-gov-west-1}
+  - {name: Case Store, type: database, zone: enclave, hosting: aws-govcloud, region: us-gov-east-1}
+  - {name: Identity Proofing, type: saas, zone: saas, hosting: saas, fedramp_authorized: true, stores_data: false}
+data_flows:
+  - {from: Citizen Portal, to: Eligibility API, data_class: restricted, data_types: [pii, cui], encrypted: true}
+  - {from: Eligibility API, to: Case Store, data_class: restricted, data_types: [pii, cui], encrypted: true}
+  - {from: Eligibility API, to: Identity Proofing, data_class: confidential, data_types: [pii], encrypted: true}
+vendors:
+  - {name: IdentityCo, criticality: high, certifications: [fedramp-moderate, soc2]}

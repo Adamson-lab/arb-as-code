@@ -1,0 +1,25 @@
+id: ACR-0003
+title: GenAI relationship-manager copilot over client portfolio data
+owner: wealth-ai-guild
+owner_handle: ai-lead
+sponsor: Chief Digital Officer
+submitted: 2026-10-05
+change_type: new-system
+frameworks: [gdpr, sr-11-7, glba]
+availability_tier: 2
+cost_annual_usd: 2400000
+business_case: >
+  Give 3,000 relationship managers a copilot that drafts client reviews from portfolio and CRM data,
+  expected to return 6 hours per RM per week.
+rollback_plan: Disable via feature flag; RMs revert to existing workflow.
+waivers:
+  - {rule: VEN-001, reason: "Model vendor SOC 2 report in progress", approver: ciso, granted: 2026-05-01, expires: 2026-10-31}
+components:
+  - {name: RM Workbench, type: service, zone: app, hosting: aws-commercial, region: us-east-1}
+  - {name: Copilot LLM, type: ai-model, zone: saas, hosting: saas, region: us-east-1}
+  - {name: Client Data Lake, type: database, zone: data, hosting: aws-commercial, region: us-east-1}
+data_flows:
+  - {from: RM Workbench, to: Copilot LLM, data_class: restricted, data_types: [pii, financial], encrypted: true}
+  - {from: Client Data Lake, to: RM Workbench, data_class: restricted, data_types: [pii, financial], encrypted: true}
+vendors:
+  - {name: FrontierModels Ltd, criticality: critical, certifications: []}

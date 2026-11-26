@@ -1,0 +1,4 @@
+{"author": "pay-lead", "reviews": [
+  {"user": "ea-lead", "state": "APPROVED", "submitted_at": "2026-11-10T10:00:00Z"},
+  {"user": "sec-arch-1", "state": "CHANGES_REQUESTED", "submitted_at": "2026-11-11T10:00:00Z"},
+  {"user": "pay-lead", "state": "APPROVED", "submitted_at": "2026-11-12T10:00:00Z"}]}

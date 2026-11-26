@@ -1,0 +1,29 @@
+id: ACR-0001
+title: Tier-0 card payments platform modernization (mainframe offload)
+owner: payments-platform-team
+owner_handle: pay-lead
+sponsor: Chief Operating Officer
+submitted: 2026-11-02
+change_type: migration
+frameworks: [pci-dss, sox, dora, gdpr]
+availability_tier: 0
+cost_annual_usd: 18000000
+business_case: >
+  Retire the 1998 mainframe authorization stack, cutting per-transaction cost 41% and removing a
+  single-vendor concentration the regulator flagged in the last supervisory review.
+rollback_plan: Dual-run for 90 days with shadow authorization; one-command traffic cutback.
+resilience: {rto_minutes: 10, rpo_minutes: 2, multi_region: true}
+controls: {segregation_of_duties: true, change_audit_trail: true}
+components:
+  - {name: Card Gateway, type: service, zone: dmz, hosting: aws-commercial, region: eu-west-1}
+  - {name: Auth Orchestrator, type: service, zone: pci, hosting: aws-commercial, region: eu-west-1}
+  - {name: Fraud Scoring, type: service, zone: app, hosting: aws-commercial, region: eu-west-1}
+  - {name: Token Vault, type: database, zone: pci, hosting: aws-commercial, region: eu-west-1}
+  - {name: General Ledger, type: database, zone: data, hosting: aws-commercial, region: eu-west-1}
+data_flows:
+  - {from: Card Gateway, to: Auth Orchestrator, data_class: restricted, data_types: [pan, cardholder], encrypted: true}
+  - {from: Auth Orchestrator, to: Fraud Scoring, data_class: restricted, data_types: [pan, cardholder], encrypted: true}
+  - {from: Auth Orchestrator, to: Token Vault, data_class: restricted, data_types: [pan], encrypted: true}
+  - {from: Auth Orchestrator, to: General Ledger, data_class: confidential, data_types: [financial-reporting], encrypted: false}
+vendors:
+  - {name: HyperCloud Inc, criticality: critical, certifications: [soc2, iso27001], exit_plan: false}

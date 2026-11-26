@@ -1,0 +1,19 @@
+id: ACR-0005
+title: Enterprise wiki search upgrade
+owner: knowledge-platform
+owner_handle: kp-lead
+sponsor: VP Employee Experience
+submitted: 2026-11-23
+change_type: enhancement
+frameworks: []
+availability_tier: 3
+cost_annual_usd: 180000
+business_case: >
+  Replace the 2016 keyword search with managed semantic search over non-sensitive internal pages
+  to cut average time-to-answer for employees.
+components:
+  - {name: Wiki UI, type: service, zone: app, hosting: aws-commercial, region: us-east-1}
+  - {name: Search Index, type: database, zone: data, hosting: aws-commercial, region: us-east-1}
+data_flows:
+  - {from: Wiki UI, to: Search Index, data_class: internal, encrypted: true}
+vendors: []

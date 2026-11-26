@@ -1,0 +1,33 @@
+name: ARB Record Decision
+on:
+  pull_request:
+    types: [closed]
+    paths: ["arb/requests/**"]
+permissions:
+  contents: write
+  pull-requests: read
+jobs:
+  record:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e .
+      - name: Freeze decision into hash-chained ledger
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARB_LEDGER_KEY: ${{ secrets.ARB_LEDGER_KEY }}   # HMAC key from your KMS/HSM-backed secret store
+        run: |
+          for f in $(git diff --name-only ${{ github.event.pull_request.base.sha }} ${{ github.event.pull_request.merge_commit_sha }} -- 'arb/requests/*.yaml'); do
+            arbot decide "$f" --pr ${{ github.event.pull_request.number }}
+          done
+          arbot ledger verify
+          arbot dashboard --out docs/DASHBOARD.md
+      - name: Commit ledger + dashboard
+        run: |
+          git config user.name "arb-bot"; git config user.email "arb-bot@users.noreply.github.com"
+          git add arb/ledger docs/DASHBOARD.md
+          git diff --cached --quiet || git commit -m "ARB: record decision for PR #${{ github.event.pull_request.number }}" && git push
